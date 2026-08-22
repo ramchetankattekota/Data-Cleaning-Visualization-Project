@@ -23,7 +23,7 @@ jobs:
         run: pip install -r requirements.txt pytest
 
       - name: Run tests
-        run: pytest -q
+        run: python -m pytest -q
 
       - name: Run project
         run: python data_cleaning_project.py
