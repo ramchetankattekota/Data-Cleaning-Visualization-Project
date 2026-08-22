@@ -9,29 +9,35 @@ import seaborn as sns
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "titanic.csv"
 OUTPUT_DIR = BASE_DIR / "outputs"
+REQUIRED_COLUMNS = {"Age", "Embarked", "Fare", "Survived", "Sex", "Pclass"}
 
 
 def load_data(path: Path) -> pd.DataFrame:
-    """Load the Titanic dataset."""
+    """Load the Titanic dataset with a clear error for a missing file."""
     if not path.exists():
         raise FileNotFoundError(f"Dataset not found: {path}")
     return pd.read_csv(path)
 
 
+def validate_data(df: pd.DataFrame) -> None:
+    """Validate columns required by the cleaning and analysis pipeline."""
+    missing = REQUIRED_COLUMNS.difference(df.columns)
+    if missing:
+        raise ValueError(f"Dataset is missing required columns: {', '.join(sorted(missing))}")
+
+
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
-    """Clean missing values and duplicate records."""
+    """Clean missing values and duplicate records without mutating the input."""
+    validate_data(df)
     cleaned = df.copy().drop_duplicates().reset_index(drop=True)
-    if "Age" in cleaned:
-        cleaned["Age"] = cleaned["Age"].fillna(cleaned["Age"].median())
-    if "Embarked" in cleaned:
-        cleaned["Embarked"] = cleaned["Embarked"].fillna(cleaned["Embarked"].mode().iloc[0])
-    if "Fare" in cleaned:
-        cleaned["Fare"] = cleaned["Fare"].fillna(cleaned["Fare"].median())
+    cleaned["Age"] = cleaned["Age"].fillna(cleaned["Age"].median())
+    cleaned["Embarked"] = cleaned["Embarked"].fillna(cleaned["Embarked"].mode().iloc[0])
+    cleaned["Fare"] = cleaned["Fare"].fillna(cleaned["Fare"].median())
     return cleaned
 
 
 def save_visualizations(df: pd.DataFrame, output_dir: Path) -> None:
-    """Create and save portfolio-ready visualizations."""
+    """Create and save portfolio-ready survival visualizations."""
     output_dir.mkdir(exist_ok=True)
     sns.set_theme(style="whitegrid")
 
